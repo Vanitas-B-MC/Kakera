@@ -12,6 +12,8 @@ import { bindCollection, renderCollection, setMode, getMode } from "./ui/collect
 import { setImageTest, isImageTest } from "./ui/cards.js";
 import { bindSettings, syncSettings } from "./ui/settings.js";
 import { renderProfile } from "./ui/profile.js";
+import { renderExpedition } from "./ui/expedition.js";
+import { resetDailyCases } from "./core/expedition.js";
 
 /* ---------- Rendu ---------- */
 
@@ -27,6 +29,7 @@ function renderAll() {
   renderPacks();
   renderCollection();
   renderProfile();
+  renderExpedition();
 }
 
 let rerenderTimer = 0;
@@ -49,7 +52,7 @@ setRateListener((ms) => {
 
 /* ---------- Navigation ---------- */
 
-const VIEWS = ["booster", "collection", "profil", "parametres"];
+const VIEWS = ["booster", "collection", "expedition", "profil", "parametres"];
 
 function showView() {
   let id = location.hash.slice(1);
@@ -82,6 +85,7 @@ function bindDebug() {
     search: searchCharacters,
     byId: fetchCharactersById,
     fetchThresholds,
+    resetDailyCases,
     get imageTest() { return isImageTest(); },
     setImageTest: (on) => { setImageTest(on); renderAll(); }
   };

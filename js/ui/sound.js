@@ -83,3 +83,12 @@ export function toggleMute() {
   commit();
   return game.state.settings.mute;
 }
+
+/** Coup porté (plus fort si super efficace ou critique), soin, K.O., victoire. */
+export function playHit(strong = false) {
+  swish(0, 0.08, 0.35);
+  tone(strong ? 110 : 160, 0, 0.18, { type: "square", vol: strong ? 0.12 : 0.07, slide: 0.5 });
+}
+export function playHeal() { [NOTES.E5, NOTES.G5, NOTES.C6].forEach((f, i) => tone(f, i * 0.06, 0.25, { vol: 0.1 })); }
+export function playFaint() { tone(300, 0, 0.6, { type: "sawtooth", vol: 0.08, slide: 0.3 }); }
+export function playWin() { [NOTES.C5, NOTES.E5, NOTES.G5, NOTES.C6, NOTES.E6].forEach((f, i) => tone(f, i * 0.09, 0.4, { type: "triangle", vol: 0.16 })); }

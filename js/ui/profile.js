@@ -10,7 +10,6 @@ import { openDetails } from "./details.js";
 import { albumThumb } from "./albums.js";
 
 const MAX_SHOWCASES = 4;
-const MAX_CARDS = 12;
 const since = (t) => new Date(t).toLocaleDateString("fr-FR", { month: "short", year: "numeric" });
 
 /* ---------- Affichage ---------- */
@@ -53,53 +52,98 @@ export function renderProfile() {
       h("h2", { class: "pf-h2" }, "🏆 Vitrine"),
       p.showcases.map((sc, i) => showcase(sc, i)),
       p.showcases.length < MAX_SHOWCASES && h("button", { class: "btn", type: "button", onclick: () => {
-        p.showcases.push({ title: "Nouvelle vitrine", cards: [] });
+        p.showcases.push({ title: "Nouvelle vitrine", layout: "classique", cards: [] });
+        editing = p.showcases.length - 1;
         commit();
       } }, "+ Nouvelle vitrine")));
 }
 
+/* ---------- Vitrines (dispositions façon WikiMasters) ---------- */
+
+export const LAYOUTS = [
+  { id: "classique", name: "Classique", min: 1, max: 4, hint: "Une rangée de cartes." },
+  { id: "podium", name: "Podium", min: 3, max: 3, hint: "1re au centre, 2e à gauche, 3e à droite." },
+  { id: "eventail", name: "Éventail", min: 3, max: 5, hint: "Les cartes en main, déployées en éventail." },
+  { id: "vedette", name: "Vedette", min: 5, max: 7, hint: "La première carte s'affiche en grand." },
+  { id: "grille", name: "Grille", min: 6, max: 12, hint: "Une grille régulière." },
+  { id: "onze", name: "Onze de départ", min: 11, max: 11, hint: "Une équipe en 4-3-3 : gardien, défense, milieu, attaque." },
+  { id: "timeline", name: "Ligne du temps", min: 3, max: 8, hint: "Dans l'ordre, de gauche à droite." },
+  { id: "chaine", name: "Chaîne de causalité", min: 3, max: 6, hint: "Chaque carte mène à la suivante." },
+  { id: "cycle", name: "Cycle", min: 3, max: 6, hint: "En cercle, la dernière revient à la première." },
+  { id: "pyramide", name: "Pyramide", min: 6, max: 6, hint: "1 au sommet, puis 2, puis 3." }
+];
+const LAYOUT = Object.fromEntries(LAYOUTS.map((l) => [l.id, l]));
+const range = (l) => (l.min === l.max ? `${l.max} cartes` : `${l.min} à ${l.max} cartes`);
+let editing = -1; // vitrine en cours de modification
+
 function showcase(sc, i) {
-  const cards = sc.cards.map((id) => game.state.cards[id]).filter((c) => c && isVisible(c));
-  const remove = (id) => { sc.cards = sc.cards.filter((x) => x !== id); commit(); };
-  const cell = (c, big) => h("div", { class: `pf-cell${big ? " pf-big" : ""}` },
-    cardEl(c, { onClick: () => openDetails(c) }),
-    h("button", { class: "pf-remove", type: "button", title: "Retirer de la vitrine", onclick: () => remove(c.id) }, "✕"));
-  return h("div", { class: "pf-sc" },
-    h("div", { class: "pf-sc-head" },
-      h("h3", {}, sc.title),
-      h("button", { class: "pf-icon", type: "button", title: "Renommer", onclick: () => rename(sc) }, "✎"),
-      h("button", { class: "pf-icon", type: "button", title: "Choisir les cartes", onclick: async () => {
-        const ids = await pickCards({ title: `Vitrine « ${sc.title} »`, selected: sc.cards, max: MAX_CARDS });
-        if (ids) { sc.cards = ids; commit(); }
-      } }, "＋"),
-      h("button", { class: "pf-icon", type: "button", title: "Supprimer la vitrine", onclick: async () => {
+  const layout = LAYOUT[sc.layout] || LAYOUT.vedette;
+  const cards = sc.cards.map((id) => game.state.cards[id]).filter((c) => c && isVisible(c)).slice(0, layout.max);
+  const isEditing = editing === i;
+
+  const move = (id, d) => {
+    const k = sc.cards.indexOf(id);
+    const j = k + d;
+    if (k < 0 || j < 0 || j >= sc.cards.length) return;
+    [sc.cards[k], sc.cards[j]] = [sc.cards[j], sc.cards[k]];
+    commit();
+  };
+  const cell = (c, n) => h("div", { class: "pf-cell", style: `--n:${n}` },
+    cardEl(c, { onClick: () => (isEditing ? null : openDetails(c)) }),
+    isEditing && h("div", { class: "pf-cell-tools" },
+      h("button", { class: "pf-tool", type: "button", title: "Avancer", onclick: () => move(c.id, -1) }, "◀"),
+      h("span", { class: "pf-pos mono" }, String(n + 1)),
+      h("button", { class: "pf-tool", type: "button", title: "Reculer", onclick: () => move(c.id, 1) }, "▶")),
+    isEditing && h("button", { class: "pf-remove", type: "button", title: "Retirer de la vitrine", onclick: () => { sc.cards = sc.cards.filter((x) => x !== c.id); commit(); } }, "✕"));
+  const addSlot = (n) => h("button", { class: "pf-add", type: "button", style: `--n:${n}`, onclick: async () => {
+    const ids = await pickCards({ title: `Vitrine « ${sc.title} »`, selected: sc.cards.slice(0, layout.max), max: layout.max });
+    if (ids) { sc.cards = ids; commit(); }
+  } }, h("span", {}, "+"), "Ajouter");
+
+  const items = cards.map((c, n) => cell(c, n));
+  if (isEditing && cards.length < layout.max) items.push(addSlot(cards.length));
+  const stage = items.length
+    ? h("div", { class: `pf-layout pf-${layout.id}`, style: `--count:${items.length}` }, items)
+    : h("p", { class: "muted small" }, "Vitrine vide : clique sur « Modifier » pour y mettre tes plus belles cartes.");
+
+  if (!isEditing) {
+    return h("div", { class: "pf-sc" },
+      h("div", { class: "pf-sc-head" },
+        h("h3", {}, sc.title),
+        h("button", { class: "pf-icon", type: "button", title: "Modifier la vitrine", onclick: () => { editing = i; renderProfile(); } }, "✎")),
+      stage);
+  }
+
+  const title = h("input", { class: "pf-input pf-title-input", type: "text", maxlength: "40", value: sc.title, "aria-label": "Titre de la vitrine" });
+  title.addEventListener("change", () => { sc.title = title.value.trim() || "Vitrine"; commit(); });
+  return h("div", { class: "pf-sc is-editing" },
+    h("div", { class: "pf-edit-bar" },
+      title,
+      h("span", { class: "mono muted" }, `${cards.length} / ${layout.max}`),
+      h("button", { class: "btn pf-done", type: "button", onclick: () => { sc.title = title.value.trim() || "Vitrine"; editing = -1; commit(); } }, "✓ Terminé")),
+    h("div", { class: "pf-layouts", role: "group", "aria-label": "Disposition" },
+      LAYOUTS.map((l) => h("button", {
+        class: "pf-layout-chip", type: "button", "aria-pressed": String(l.id === layout.id),
+        onclick: () => { sc.layout = l.id; commit(); }
+      }, h("b", {}, l.name), h("span", {}, range(l))))),
+    h("p", { class: "muted small" }, layout.hint,
+      cards.length < layout.min ? ` Il faut au moins ${layout.min} cartes pour cette disposition.` : "",
+      sc.cards.length > layout.max ? ` Seules les ${layout.max} premières cartes sont affichées.` : ""),
+    stage,
+    h("div", { class: "pf-edit-foot" },
+      h("button", { class: "btn", type: "button", onclick: async () => {
         if (await confirmBox({ title: "Supprimer la vitrine ?", text: `« ${sc.title} » sera retirée de ton profil (les cartes restent dans ta collection).`, confirm: "Supprimer", danger: true })) {
           game.state.profile.showcases.splice(i, 1);
+          editing = -1;
           commit();
         }
-      } }, "🗑")),
-    cards.length
-      ? h("div", { class: "pf-sc-cards" },
-          h("div", { class: "pf-sc-big" }, cell(cards[0], true)),
-          cards.length > 1 && h("div", { class: "pf-sc-small" }, cards.slice(1).map((c) => cell(c, false))))
-      : h("p", { class: "muted small" }, "Vitrine vide : clique sur ＋ pour y mettre tes plus belles cartes. La première s'affiche en grand."));
-}
-
-function rename(sc) {
-  const input = h("input", { class: "pf-input", type: "text", maxlength: "40", value: sc.title });
-  modal({
-    title: "Renommer la vitrine",
-    body: h("label", { class: "pf-field" }, h("span", {}, "Titre"), input),
-    actions: [{ label: "Annuler" }, { label: "Enregistrer", kind: "primary", onClick: () => { sc.title = input.value.trim() || "Vitrine"; commit(); } }]
-  });
-  input.focus();
-  input.select();
+      } }, "🗑 Supprimer la vitrine")));
 }
 
 /* ---------- Choix de cartes ---------- */
 
 /** Fenêtre de choix parmi ses cartes. Renvoie la liste d'identifiants choisis, ou null si annulé. */
-function pickCards({ title, selected = [], max = 1 }) {
+export function pickCards({ title, selected = [], max = 1 }) {
   return new Promise((resolve) => {
     let result = null;
     const chosen = [...selected];

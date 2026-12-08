@@ -197,6 +197,23 @@ export async function fetchCharacterByRank(rank) {
   return c ? normalize(c, rank) : null;
 }
 
+/** Chapitre de l'Expédition : titre, bannière et les 25 personnages les plus aimés de l'œuvre. */
+export async function fetchChapter(mediaId) {
+  const data = await query(`query ($id: Int) {
+    Media(id: $id) {
+      title { romaji english } bannerImage coverImage { large }
+      characters(sort: [FAVOURITES_DESC], perPage: 25) { nodes { ...C } }
+    }
+  }\n${CHARACTER_FIELDS}`, { id: mediaId });
+  const m = data.Media;
+  return {
+    title: m?.title?.english || m?.title?.romaji || "",
+    banner: m?.bannerImage || "",
+    cover: m?.coverImage?.large || "",
+    characters: (m?.characters?.nodes || []).map((c) => normalize(c, 0))
+  };
+}
+
 /** Les personnages les plus aimés d'une œuvre (« Autres persos de … »). */
 export async function fetchSeriesCharacters(mediaId, perPage = 12) {
   const data = await query(`query ($id: Int) {

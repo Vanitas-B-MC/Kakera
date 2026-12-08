@@ -19,12 +19,14 @@ export function fresh() {
     modScores: {},   // "card:123" / "cover:456" → [Drawing, Hentai, Neutral, Porn, Sexy] (analyses NSFWJS)
     modBlocked: {},  // images masquées à la main par le joueur
     albumArt: {},    // œuvre → illustration choisie { key, url, big, adult }
-    profile: { name: "", bio: "", avatar: 0, banner: null, since: Date.now(), showcases: [{ title: "Mes favoris", cards: [] }] },
+    profile: { name: "", bio: "", avatar: 0, banner: null, since: Date.now(), showcases: [{ title: "Mes favoris", layout: "vedette", cards: [] }] },
     maxCharId: BOOSTER.defaultMaxId,
     thresholds: null, // favoris du 100e, 500e et 5 000e personnage du classement (relus chaque jour) // œuvre adulte → 1 affiche vérifiée sans risque, 0 masquée
     stats: { boosters: 0, pulled: 0 },
     pity: 0,         // packs ouverts depuis la dernière Mythique
     dailyOpened: "", // jour (AAAA-MM-JJ) où le pack du jour a été ouvert
+    expedition: { chapter: 0, step: 0, day: "", today: 0, earned: 0, team: [] },
+    xp: {},          // carte → expérience gagnée dans l'Expédition
     settings: { hideAdult: true, hideEcchi: false, hideSpoilers: true, mute: false }
   };
 }
@@ -97,9 +99,20 @@ export function sanitize(raw) {
   if (Array.isArray(pr.showcases)) {
     base.profile.showcases = pr.showcases.slice(0, 4).map((sc) => ({
       title: str(sc?.title, 40) || "Vitrine",
+      layout: /^[a-z]{3,12}$/.test(sc?.layout) ? sc.layout : "vedette",
       cards: (Array.isArray(sc?.cards) ? sc.cards : []).map((x) => int(x)).filter(Boolean).slice(0, 12)
     }));
   }
+  const ex = raw.expedition || {};
+  base.expedition = {
+    chapter: int(ex.chapter, 0, 9999),
+    step: int(ex.step, 0, 9),
+    day: /^\d{4}-\d{2}-\d{2}$/.test(ex.day) ? ex.day : "",
+    today: int(ex.today, 0, 99),
+    earned: int(ex.earned, 0, 1e9),
+    team: (Array.isArray(ex.team) ? ex.team : []).map((x) => int(x)).filter(Boolean).slice(0, 5)
+  };
+  for (const [k, v] of Object.entries(raw.xp || {})) if (int(k)) base.xp[int(k)] = int(v, 0, 100000);
   base.dailyOpened = /^\d{4}-\d{2}-\d{2}$/.test(raw.dailyOpened) ? raw.dailyOpened : "";
   return base;
 }

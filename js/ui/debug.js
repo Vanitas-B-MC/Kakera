@@ -59,6 +59,7 @@ function build(api) {
     h("div", { class: "dbg-row" },
       btn("Remplir les packs", () => { api.state.charges = BOOSTER.maxCharges; api.state.chargeAt = 0; done(); }),
       btn("Vider les packs", () => { api.state.charges = 0; api.state.chargeAt = Date.now() + BOOSTER.cooldownMs; done(); }),
+      btn("Rendre les cases d'Expédition du jour", () => { api.resetDailyCases(); refreshInfo(); toast("Cases du jour remises à zéro."); }),
       btn("Pack dans 10 s", () => { if (api.state.charges >= BOOSTER.maxCharges) api.state.charges--; api.state.chargeAt = Date.now() + 10000; done(); })));
 
   /* Packs */

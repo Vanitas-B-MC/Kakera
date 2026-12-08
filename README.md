@@ -29,7 +29,9 @@ Jeu de cartes à collectionner gratuit, dans le navigateur : ouvre des packs de 
   La chance par carte est déduite de la chance par pack : p = 1 − (1 − chance par pack)^(1/5). Tout se règle dans `js/core/config.js`.
 - **Collection** (inspirée de Kyara) : cartes uniques, complétion du top 5 000 et doublons en haut ; recherche, pastilles de rareté (C, R, E, L, M), tri, bascule Cartes / Albums. En tri par numéro, les cartes manquantes du top 5 000 apparaissent en pointillés (#0001 = le personnage le plus aimé).
 - **Fiche d'une carte manquante** (façon Kyara) : un clic sur une case en pointillés (#0042) ouvre sa fiche verrouillée : nom, numéro, silhouette, rareté, favoris, chance de l'obtenir dans chaque pack, et « Autres persos de [œuvre] » (ceux qu'on possède sont visibles, les autres restent « ??? »). La biographie se débloque en obtenant la carte.
-- **Profil** (façon WikiMasters) : bannière choisie parmi les illustrations de ses albums, avatar choisi parmi ses cartes, pseudo, bio, titre selon la collection, statistiques et jusqu'à 4 vitrines de 12 cartes (la première en grand). Tout reste dans le navigateur et suit la sauvegarde.
+- **Profil** (façon WikiMasters) : bannière choisie parmi les illustrations de ses albums, avatar choisi parmi ses cartes, pseudo, bio, titre selon la collection, statistiques et jusqu'à 4 vitrines. Chaque vitrine a sa disposition : Classique, Podium, Éventail, Vedette, Grille, Onze de départ, Ligne du temps, Chaîne de causalité, Cycle ou Pyramide. Tout reste dans le navigateur et suit la sauvegarde.
+- **Une seule monnaie : les éclats ◆** (en haut à droite). On en gagne en vendant ou recyclant des cartes et dans l'Expédition ; on les dépense en packs. Le chiffre « cartes » à côté n'est qu'un compteur de collection.
+- **Expédition** (mini-jeu, façon Kyara mais jouable comme un Pokémon) : une route de chapitres (One Piece, Naruto, Bleach…), 10 cases chacun, boss aux cases 5 et 10. On choisit jusqu'à 5 de ses cartes dans un budget de 20 points (Commune 1, Rare 3, Épique 5, Légendaire 8, Mythique 12), avec leurs stats (⚔ attaque, ♥ PV, type) affichées ; chaque case est un combat au tour par tour contre 3 ennemis ou un boss, en choisissant ses attaques (4 par personnage, avec PP) ou en changeant de personnage. 6 types avec forces et faiblesses (🔥 🌿 💧 ⚡ 🌑 ✨). Une victoire rapporte des éclats et de l'expérience (un niveau tous les 100 XP) ; 5 cases gagnées par jour, une défaite ne coûte rien. Raccourcis : touches 1 à 4 pour les attaques.
 - **Vente et doubles** : chaque carte se vend contre des éclats (1 / 3 / 8 / 20 / 60 selon la rareté), et le bouton de recyclage transforme tous les doubles d'un coup.
 - **Illustrations d'album** : dans un album, l'onglet « Illustrations » montre la couverture et la bannière de l'œuvre, puis celles de toutes ses œuvres liées sur AniList (versions alternatives, autres, personnages en commun, suites…), en une seule requête. Chaque illustration s'ouvre en grand et peut devenir l'image de l'album ; l'image de l'album s'agrandit aussi d'un clic. Les illustrations d'œuvres adultes passent par la modération.
 - **Albums** : une ligne par œuvre avec sa progression et le détail par rareté, filtres Tous / À compléter / Complets. Les totaux sont lus par lots de 25 œuvres en une requête. Une œuvre adulte dont l'affiche n'est pas encore validée a une vignette générée (initiales et couleurs) à la place.
@@ -62,6 +64,8 @@ Le code sépare **le fond** (`js/core/` : données, règles, AniList, modératio
 | `anilist.js` | Requêtes GraphQL vers AniList et limiteur de requêtes |
 | `catalog.js` | Catalogue des packs : chances, garanties, thèmes, prix, pack du jour |
 | `packs.js` | Tirage des packs (tout AniList, tranche du classement ou thème), garantie Mythique, paiement |
+| `battle.js` | Moteur de combat de l'Expédition : stats, types, attaques, IA, tours |
+| `expedition.js` | Expédition : chapitres, cases, ennemis, limite du jour, récompenses, expérience |
 | `moderation.js` | Analyse NSFWJS des images d'œuvres adultes (chargée à la demande) |
 | **`js/ui/`** | **La forme** |
 | `dom.js` | Outils d'affichage : éléments, notifications, fenêtres |
@@ -73,7 +77,8 @@ Le code sépare **le fond** (`js/core/` : données, règles, AniList, modératio
 | `albums.js` | Albums (mode de la Collection) et vignettes |
 | `details.js`, `settings.js` | Fiche d'un personnage, paramètres |
 | `locked.js` | Fiche d'une carte non possédée (chances par pack, autres persos de l'œuvre) |
-| `profile.js` | Profil : bannière, avatar, bio, statistiques, vitrines |
+| `profile.js` | Profil : bannière, avatar, bio, statistiques, vitrines et leurs dispositions |
+| `expedition.js` | Écran de l'Expédition (route, équipe) et écran de combat |
 | `debug.js` | Panneau de debug (chargé seulement en local) |
 
 Un pack ne coûte **qu'une requête**, faite d'alias GraphQL :

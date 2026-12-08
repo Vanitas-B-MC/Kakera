@@ -25,12 +25,13 @@
     <nav class="tabs" aria-label="Sections du jeu">
       <a class="tab" href="#booster" data-view="booster">Packs</a>
       <a class="tab" href="#collection" data-view="collection">Collection</a>
+      <a class="tab" href="#expedition" data-view="expedition">Expédition</a>
       <a class="tab" href="#profil" data-view="profil">Profil</a>
       <a class="tab" href="#parametres" data-view="parametres">Paramètres</a>
     </nav>
     <div class="wallet">
-      <span class="chip" title="Éclats : recycle tes doubles pour en gagner"><span class="chip-ico shard" aria-hidden="true"></span><span id="shards">0</span><span class="sr-only"> éclats</span></span>
-      <span class="chip" title="Cartes différentes possédées"><span class="chip-ico cardico" aria-hidden="true"></span><span id="owned">0</span><span class="sr-only"> cartes</span></span>
+      <span class="chip chip-money" title="Éclats ◆ : la seule monnaie du jeu. Gagne-en en vendant ou recyclant tes cartes et dans l'Expédition, dépense-les en packs."><span id="shards">0</span> <span class="money">◆</span><span class="sr-only"> éclats</span></span>
+      <span class="chip chip-count" title="Cartes différentes dans ta collection (ce n'est pas une monnaie)"><span id="owned">0</span> cartes</span>
       <button id="mute" class="chip chip-btn" type="button" title="Couper ou remettre le son" aria-pressed="false">🔊</button>
     </div>
   </header>
@@ -102,6 +103,8 @@
       <div id="albums-grid" class="alist albums-only"></div>
       <p class="more-row"><button id="more" class="btn" type="button" hidden>Afficher plus</button></p>
     </section>
+
+    <section id="view-expedition" class="view expedition" aria-label="Expédition" hidden></section>
 
     <section id="view-profil" class="view profile" aria-label="Profil" hidden></section>
 

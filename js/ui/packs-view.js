@@ -130,6 +130,8 @@ function panel(pack) {
     h("div", { class: "pp-tiles" }, tiles),
     bars,
     h("div", { class: "pp-buttons" }, buttons),
+    h("p", { class: "pp-wallet mono" }, "Tes éclats : ", h("b", {}, fmt.format(state.shards)), " ", h("span", { class: "money" }, "◆"),
+      h("span", { class: "muted" }, " · gagne-en en vendant, en recyclant et dans l'Expédition")),
     h("p", { class: "timer mono", id: "timer" }, chargeText()),
     h("p", { class: "muted small" }, "Raccourcis : Entrée ouvre le pack sélectionné · Maj + Entrée ×10"));
 }
