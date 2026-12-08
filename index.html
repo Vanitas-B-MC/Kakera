@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kakera · cartes de personnages d'anime</title>
+  <meta name="description" content="Jeu de cartes à collectionner gratuit : ouvre des boosters de personnages d'anime et complète tes albums. Données AniList.">
+  <meta name="theme-color" content="#0b0918">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='3' width='18' height='26' rx='3' fill='%23171230' stroke='%2337e6d4' stroke-width='2'/%3E%3Cpath d='M16 9l5 7-5 7-5-7z' fill='%23ff4fa8'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+
+  <header class="top">
+    <a class="brand" href="#booster" aria-label="Accueil du jeu">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name" data-game-name>Kakera</span>
+    </a>
+    <nav class="tabs" aria-label="Sections du jeu">
+      <a class="tab" href="#booster" data-view="booster">Packs</a>
+      <a class="tab" href="#collection" data-view="collection">Collection</a>
+      <a class="tab" href="#profil" data-view="profil">Profil</a>
+      <a class="tab" href="#parametres" data-view="parametres">Paramètres</a>
+    </nav>
+    <div class="wallet">
+      <span class="chip" title="Éclats : recycle tes doubles pour en gagner"><span class="chip-ico shard" aria-hidden="true"></span><span id="shards">0</span><span class="sr-only"> éclats</span></span>
+      <span class="chip" title="Cartes différentes possédées"><span class="chip-ico cardico" aria-hidden="true"></span><span id="owned">0</span><span class="sr-only"> cartes</span></span>
+      <button id="mute" class="chip chip-btn" type="button" title="Couper ou remettre le son" aria-pressed="false">🔊</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="view-booster" class="view" aria-labelledby="t-booster">
+      <h1 id="t-booster" class="view-title">Choisis ton pack</h1>
+      <p class="lead">Des milliers de personnages d'anime et de manga à collectionner. Plus un personnage est aimé sur AniList, plus sa carte est rare.</p>
+      <div id="booster-panel" class="booster"></div>
+    </section>
+
+    <section id="view-collection" class="view" aria-labelledby="t-collection" hidden>
+      <div class="coll-head">
+        <h1 id="t-collection" class="view-title">Ma collection</h1>
+        <dl id="coll-stats" class="coll-stats"></dl>
+      </div>
+
+      <div class="coll-bar">
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="sr-only">Rechercher</span>
+          <input id="search" type="search" placeholder="Rechercher un perso ou une œuvre…" autocomplete="off">
+          <button class="info-dot" type="button" title="Cherche dans le nom, le nom japonais ou le titre de l'œuvre">i</button>
+        </label>
+        <div id="rarity-chips" class="chips cards-only" role="group" aria-label="Filtrer par rareté"></div>
+        <label class="pill-select cards-only">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+          <span class="sr-only">Trier</span>
+          <select id="sort">
+            <option value="number">Numéro</option>
+            <option value="rarity">Rareté</option>
+            <option value="recent">Plus récentes</option>
+            <option value="name">Nom</option>
+            <option value="count">Exemplaires</option>
+          </select>
+        </label>
+        <button id="recycle" class="icon-btn recycle" type="button" title="Recycler les doubles">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19H4.8a1.8 1.8 0 0 1-1.5-2.7L5 13.5M11 19h8.2a1.8 1.8 0 0 0 1.5-2.7l-1.2-2M14 16l-3 3 3 3M8.3 6.6 9.5 4.5a1.8 1.8 0 0 1 3 0l3.9 6.8M5.9 10.7 8.3 6.6l3.2 1.9M18 9l-1.6 2.4-2.7-1"/></svg>
+          <span id="recycle-count" class="count-badge" hidden></span>
+          <span class="sr-only">Recycler les doubles</span>
+        </button>
+        <div class="seg" role="group" aria-label="Affichage">
+          <button type="button" data-mode="cards" aria-pressed="true">Cartes</button>
+          <button type="button" data-mode="albums" aria-pressed="false">Albums</button>
+        </div>
+      </div>
+
+      <div class="coll-sub">
+        <span id="coll-count" class="mono muted"></span>
+        <label class="check-inline cards-only"><input id="show-missing" type="checkbox" checked> Cartes manquantes du top 5 000</label>
+        <div class="albums-only seg-group">
+          <div class="seg seg-small" role="group" aria-label="Afficher">
+            <span class="seg-label">Afficher</span>
+            <button type="button" data-show="all" aria-pressed="true">Tous</button>
+            <button type="button" data-show="todo" aria-pressed="false">À compléter</button>
+            <button type="button" data-show="done" aria-pressed="false">Complets</button>
+          </div>
+          <div class="seg seg-small" role="group" aria-label="Trier les albums">
+            <span class="seg-label">Trier</span>
+            <button type="button" data-asort="cards" aria-pressed="true">Plus de cartes</button>
+            <button type="button" data-asort="progress" aria-pressed="false">Plus avancés</button>
+            <button type="button" data-asort="name" aria-pressed="false">A → Z</button>
+          </div>
+        </div>
+      </div>
+      <p id="hidden-note" class="muted small"></p>
+
+      <div id="collection-grid" class="kgrid cards-only"></div>
+      <div id="albums-grid" class="alist albums-only"></div>
+      <p class="more-row"><button id="more" class="btn" type="button" hidden>Afficher plus</button></p>
+    </section>
+
+    <section id="view-profil" class="view profile" aria-label="Profil" hidden></section>
+
+    <section id="view-parametres" class="view settings" aria-labelledby="t-settings" hidden>
+      <h1 id="t-settings" class="view-title">Paramètres</h1>
+
+      <fieldset class="panel">
+        <legend>Affichage</legend>
+        <label class="check"><input id="set-spoilers" type="checkbox">
+          <span><b>Masquer les spoilers</b><small>Les passages marqués spoiler dans les fiches sont floutés, clique dessus pour les lire.</small></span></label>
+        <label class="check"><input id="set-ecchi" type="checkbox">
+          <span><b>Masquer les œuvres ecchi</b><small>Retire des boosters et de ta collection les personnages des œuvres classées « Ecchi ».</small></span></label>
+      </fieldset>
+
+      <fieldset class="panel">
+        <legend>Sauvegarde</legend>
+        <p class="small muted">Ta collection est enregistrée dans ce navigateur uniquement. Exporte-la pour la garder ou la transférer.</p>
+        <div class="row">
+          <button id="export" class="btn" type="button">Exporter</button>
+          <label class="btn file">Importer<input id="import" type="file" accept="application/json,.json"></label>
+          <button id="reset" class="btn danger" type="button">Tout effacer</button>
+        </div>
+      </fieldset>
+
+      <details class="panel advanced">
+        <summary>Réglages avancés</summary>
+        <label class="check"><input id="set-adult" type="checkbox">
+          <span><b>Filtre œuvres adultes</b><small>Activé par défaut. Exclut les personnages des œuvres classées « adulte » sur AniList. Les cartes n'affichent toujours que le visage des personnages.</small></span></label>
+      </details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Données et images via <a href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList</a> · personnages © leurs auteurs et ayants droit · projet de fan gratuit et non commercial, non affilié à AniList.</p>
+    <p><a id="portfolio-link" href="https://vanitas-b-mc.github.io/">← Retour au portfolio de Mathieu Contamin</a></p>
+  </footer>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <noscript><p class="noscript">Ce jeu a besoin de JavaScript.</p></noscript>
+</body>
+</html>
