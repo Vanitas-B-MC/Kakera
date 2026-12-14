@@ -11,7 +11,7 @@ const FAST_DELAY = 90;           // avance rapide (Espace maintenu)
 
 const badgeOf = ({ card, isNew }) => (isNew
   ? { kind: "new", text: "Nouveau !" }
-  : { kind: "dup", text: `Double · +${RARITY_BY_KEY[card.rarity].shards} ◆` });
+  : { kind: "dup", text: `Double · vaut ${RARITY_BY_KEY[card.rarity].shards} ◆` });
 
 function cardBack() {
   return h("div", { class: "rv-back", "aria-hidden": "true" },

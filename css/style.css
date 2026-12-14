@@ -1060,7 +1060,8 @@ button.card.ghost:hover { border-color: var(--rc); background: color-mix(in srgb
 .pf-prev-img img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
 .pf-picker { display: grid; gap: 12px; }
 .pf-picker-bar { display: flex; align-items: center; gap: 12px; }
-.pf-pick { max-height: 60vh; overflow: auto; padding: 8px; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+/* Lignes à la hauteur des cartes : sans ça, la grille les écrase pour tenir dans les 60vh. */
+.pf-pick { max-height: 60vh; overflow: auto; padding: 8px; gap: 16px 14px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); grid-auto-rows: max-content; align-content: start; }
 .card.is-picked { outline: 3px solid var(--teal); outline-offset: 2px; }
 .pf-check { position: absolute; bottom: 30px; left: 50%; translate: -50% 0; z-index: 3; min-width: 26px; height: 26px; padding: 0 6px; display: grid; place-items: center; border-radius: 999px; font-weight: 800; color: #052e2b; background: var(--teal); }
 .pf-banner-picker { display: grid; grid-template-columns: 240px 1fr; gap: 16px; min-height: 360px; }

@@ -23,6 +23,8 @@ export const CASES_PER_CHAPTER = 10;
 export const DAILY_CASES = 5;
 export const TEAM_SIZE = 5;
 export const TEAM_BUDGET = 20;
+// Plafond de niveau des ennemis : sans lui, la route finit par dépasser les cartes (au mieux 32 niveaux).
+export const ENEMY_MAX_LEVEL = 21; // + 1 pour les boss
 // Coût d'une carte dans le budget d'équipe, selon sa rareté (comme Kyara : C 1, R 3, E 5, L 8, M 12).
 export const TEAM_COST = { commune: 1, rare: 3, epique: 5, legendaire: 8, mythique: 12 };
 export const teamCost = (cards) => cards.reduce((sum, c) => sum + (TEAM_COST[c.rarity] || 1), 0);
@@ -45,7 +47,7 @@ export function expeditionInfo() {
   return {
     chapterIndex: e.chapter,
     chapter,
-    loop: Math.floor(e.chapter / CHAPTERS.length), // tours complets de la route (les ennemis montent encore)
+    loop: Math.floor(e.chapter / CHAPTERS.length), // tours complets de la route (les ennemis montent jusqu'à leur plafond)
     step: e.step,
     today: e.today,
     left: Math.max(0, DAILY_CASES - e.today),
@@ -78,7 +80,8 @@ export async function loadChapter(index) {
 }
 
 export function enemyLevel(chapter, step, boss) {
-  return Math.max(1, Math.round(chapter * 2.5 + step * 0.35 + (boss ? 1 : 0)));
+  const base = Math.min(ENEMY_MAX_LEVEL, Math.round(chapter * 2.5 + step * 0.35));
+  return Math.max(1, base + (boss ? 1 : 0));
 }
 
 /** Petit hasard déterministe : la même case donne toujours les mêmes ennemis. */
