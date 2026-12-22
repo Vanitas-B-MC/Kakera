@@ -22,7 +22,10 @@ export function h(tag, attrs = {}, ...children) {
 
 export function toast(message, kind = "info") {
   const box = $("#toasts");
+  // Même message déjà affiché : inutile d'empiler les copies (elles couvrent les boutons).
+  if ([...box.children].some((t) => t.dataset.msg === message && !t.classList.contains("out"))) return;
   const el = h("div", { class: `toast toast-${kind}`, role: kind === "error" ? "alert" : "status" }, message);
+  el.dataset.msg = message;
   box.append(el);
   setTimeout(() => el.classList.add("out"), 4200);
   setTimeout(() => el.remove(), 4800);

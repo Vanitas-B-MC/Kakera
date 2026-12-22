@@ -63,6 +63,8 @@ function showView() {
   const view = VIEWS.includes(id) ? id : "booster";
   for (const v of VIEWS) $(`#view-${v}`).hidden = v !== view;
   document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-current", String(t.dataset.view === view)));
+  // Sur téléphone, la barre des onglets défile : on ramène l'onglet actif dans la vue.
+  document.querySelector('.tab[aria-current="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
 /* ---------- Debug (local uniquement) ---------- */
